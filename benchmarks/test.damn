@@ -1,0 +1,6 @@
+let angka = 0
+
+while angka < 100000:
+    angka = angka + 1
+
+print(angka)

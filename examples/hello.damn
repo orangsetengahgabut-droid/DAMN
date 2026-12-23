@@ -1,0 +1,5 @@
+let a = "123"
+
+print(int(a))
+print(float(a))
+print(str(123))
