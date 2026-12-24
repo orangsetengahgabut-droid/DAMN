@@ -1,0 +1,17 @@
+DAMN DVM v0.4.0 integration overlay
+
+Copy/merge these files into the repository root, preserving the existing files:
+- src/main.rs (replace existing main.rs)
+- src/vm/ (add this directory and its files)
+- tests/dvm_test.rs (add this test file)
+
+Do NOT replace src/ast.rs, src/errors.rs, src/lexer.rs, src/parser.rs, src/token.rs,
+src/interpreter.rs, src/value.rs, Cargo.toml, or Cargo.lock.
+
+DVM is invoked with: damn dvm <file.damn>
+The existing `damn run <file.damn>` command remains on the v0.3 interpreter
+for compatibility until DVM supports the full language feature set.
+
+Current DVM compiler limitations: `for` loops, user-defined functions, and
+short-circuit `and`/`or` are not implemented. These statements/expressions are
+rejected with compiler errors rather than silently misexecuted.
