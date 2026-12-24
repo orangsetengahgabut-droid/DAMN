@@ -1,0 +1,27 @@
+name: Build DAMN DVM Windows
+
+on:
+  push:
+    branches:
+      - feature/dvm-v0.4.0
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build DVM
+        run: cargo build --release --manifest-path src/dvm_v040/Cargo.toml
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: damn-dvm-windows-x64
+          path: src/dvm_v040/target/release/damn-dvm.exe
