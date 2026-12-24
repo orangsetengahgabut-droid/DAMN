@@ -1,5 +1,5 @@
 
-name: DAMN DVM v0.4.0 Test
+name: DAMN DVM v0.4.0 Build and Test
 
 on:
   push:
@@ -10,9 +10,12 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test-windows:
-    name: Windows Build & Test
+    name: Windows Build and Test
     runs-on: windows-latest
 
     steps:
@@ -37,8 +40,22 @@ jobs:
       - name: Build release
         run: cargo build --release
 
+      - name: Verify Windows executable
+        run: |
+          if (!(Test-Path "target/release/damn.exe")) {
+            throw "DAMN executable not found"
+          }
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: damn-windows-x64
+          path: target/release/damn.exe
+          if-no-files-found: error
+          retention-days: 14
+
   test-linux:
-    name: Linux Build & Test
+    name: Linux Build and Test
     runs-on: ubuntu-latest
 
     steps:
@@ -57,5 +74,16 @@ jobs:
       - name: Run tests
         run: cargo test
 
+      - name: Build debug
+        run: cargo build
+
       - name: Build release
         run: cargo build --release
+
+      - name: Upload Linux executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: damn-linux-x64
+          path: target/release/damn
+          if-no-files-found: error
+          retention-days: 14
