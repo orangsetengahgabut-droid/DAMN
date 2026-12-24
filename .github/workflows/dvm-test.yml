@@ -1,0 +1,32 @@
+
+name: DAMN DVM v0.4.0 Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Check formatting
+        working-directory: src/dvm_v040
+        run: cargo fmt --all -- --check
+
+      - name: Run tests
+        working-directory: src/dvm_v040
+        run: cargo test
+
+      - name: Build release
+        working-directory: src/dvm_v040
+        run: cargo build --release
