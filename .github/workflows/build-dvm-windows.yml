@@ -19,6 +19,14 @@ jobs:
 
       - name: Build DVM
         run: cargo build --release --manifest-path src/dvm_v040/Cargo.toml
+              - name: Test DVM
+        shell: pwsh
+        run: |
+          $exe = "src/dvm_v040/target/release/damn-dvm.exe"
+          & $exe
+          if ($LASTEXITCODE -ne 0) {
+            throw "DVM execution failed"
+          }
 
       - name: Upload executable
         uses: actions/upload-artifact@v4
