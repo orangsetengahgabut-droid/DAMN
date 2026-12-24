@@ -14,7 +14,7 @@ use lexer::Lexer;
 use parser::Parser;
 use interpreter::Interpreter;
 
-const VERSION: &str = "0.2.0";
+const VERSION: &str = "0.3.0";
 
 fn run_file(filename: &str) {
     let source = match fs::read_to_string(filename) {
