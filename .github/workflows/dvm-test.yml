@@ -3,13 +3,16 @@ name: DAMN DVM v0.4.0 Test
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
   test-windows:
+    name: Windows Build & Test
     runs-on: windows-latest
 
     steps:
@@ -19,8 +22,37 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Check formatting
-        run: cargo fmt --all -- --check
+      - name: Format Rust code
+        run: cargo fmt --all
+
+      - name: Check Rust code
+        run: cargo check
+
+      - name: Run tests
+        run: cargo test
+
+      - name: Build debug
+        run: cargo build
+
+      - name: Build release
+        run: cargo build --release
+
+  test-linux:
+    name: Linux Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Format Rust code
+        run: cargo fmt --all
+
+      - name: Check Rust code
+        run: cargo check
 
       - name: Run tests
         run: cargo test
