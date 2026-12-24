@@ -1,3 +1,4 @@
+
 use std::fs;
 use std::io::Write;
 use std::process::{Command, Stdio};
@@ -7,40 +8,55 @@ static COUNTER: AtomicUsize = AtomicUsize::new(0);
 
 fn write_source(source: &str) -> String {
     let id = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let path = format!("/tmp/damn_test_{}_{}.damn", std::process::id(), id);
+
+    let path = std::env::temp_dir().join(format!(
+        "damn_test_{}_{}.damn",
+        std::process::id(),
+        id
+    ));
+
     fs::write(&path, source).expect("Gagal membuat file test DAMN");
-    path
+
+    path.to_string_lossy().into_owned()
 }
 
 fn run_damn(source: &str) -> std::process::Output {
     let path = write_source(source);
+
     let output = Command::new(env!("CARGO_BIN_EXE_damn"))
         .arg(&path)
         .output()
         .expect("Gagal menjalankan executable DAMN");
+
     let _ = fs::remove_file(path);
+
     output
 }
 
 fn assert_stdout(source: &str, expected: &str) {
     let output = run_damn(source);
+
     assert!(
         output.status.success(),
         "Program DAMN gagal.\nSTDERR:\n{}",
         String::from_utf8_lossy(&output.stderr)
     );
+
     let actual = String::from_utf8(output.stdout).expect("Output bukan UTF-8");
     assert_eq!(actual, expected);
 }
 
 fn assert_error(source: &str, expected_message: &str) {
     let output = run_damn(source);
+
     assert!(
         !output.status.success(),
         "Program seharusnya gagal, tetapi berhasil. STDOUT: {}",
         String::from_utf8_lossy(&output.stdout)
     );
+
     let stderr = String::from_utf8_lossy(&output.stderr);
+
     assert!(
         stderr.contains(expected_message),
         "Pesan error tidak cocok.\nDicari: {expected_message}\nDiterima:\n{stderr}"
@@ -49,6 +65,7 @@ fn assert_error(source: &str, expected_message: &str) {
 
 fn run_damn_with_input(source: &str, input: &str) -> (String, String, bool) {
     let path = write_source(source);
+
     let mut child = Command::new(env!("CARGO_BIN_EXE_damn"))
         .arg(&path)
         .stdin(Stdio::piped())
@@ -58,6 +75,7 @@ fn run_damn_with_input(source: &str, input: &str) -> (String, String, bool) {
         .expect("Gagal menjalankan executable DAMN");
 
     child.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
+
     let output = child.wait_with_output().unwrap();
     let _ = fs::remove_file(path);
 
@@ -231,6 +249,7 @@ fn input_reads_stdin() {
         "let answer = input()\nprint(answer)",
         "DAMN input test\n",
     );
+
     assert!(success, "DAMN gagal: {stderr}");
     assert_eq!(stdout, "DAMN input test\n");
 }
